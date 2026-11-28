@@ -1,0 +1,8 @@
+{
+  "app": {
+    "subtitle": "Template for the WLED tools: shared header, footer, languages and dark mode.",
+    "demoTitle": "Content of the individual page",
+    "demoText": "The actual content goes here, e.g. the firmware selection.",
+    "demoButton": "Example button"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "app": {
+    "subtitle": "Vorlage für die WLED-Werkzeuge: gemeinsamer Kopf, Fußbereich, Sprachen und Dunkelmodus.",
+    "demoTitle": "Inhalt der jeweiligen Seite",
+    "demoText": "Hier steht später der eigentliche Inhalt, z. B. die Firmware-Auswahl.",
+    "demoButton": "Beispiel-Knopf"
+  }
+}
