@@ -65,6 +65,7 @@ describe('visitor counter (G-23)', () => {
     const base = { dev: false, mode: 'production', webdriver: false, counted: false };
     expect(shouldCount(base)).toBe(true);
     expect(shouldCount({ ...base, dev: true })).toBe(false);
+    expect(shouldCount({ ...base, preview: true })).toBe(false); // G-39: previews are not counted
     expect(shouldCount({ ...base, mode: 'test' })).toBe(false);
     expect(shouldCount({ ...base, webdriver: true })).toBe(false);
     expect(shouldCount({ ...base, counted: true })).toBe(false);
