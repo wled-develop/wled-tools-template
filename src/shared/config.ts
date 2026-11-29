@@ -11,8 +11,11 @@ export interface SiteConfig {
   /** coloured page title, e.g. "WLED Software Installation" (G-35) */
   title: LocalizedText;
   languages: readonly Lang[];
-  /** HTML fragments, kept verbatim from the legacy site (hard rule 3); rendered as trusted static content */
-  legal: { imprint: LocalizedText; privacy: LocalizedText };
+  /**
+   * Site-specific legal HTML (hard rule 3), rendered as trusted static content. The imprint is the
+   * same for all sites and lives in src/shared/legal/imprint.json.
+   */
+  legal: { privacy: LocalizedText };
   /** count one visit per browser (G-23); always off in dev, tests and automated browsers */
   counter: boolean;
 }

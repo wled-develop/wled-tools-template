@@ -3,13 +3,13 @@ import legal from './legal.json';
 
 /**
  * Site configuration of the template demo. Each project replaces this file with its own
- * values (title and colour sequence from its legacy page, its own legal texts).
+ * values (title and colour sequence from its legacy page, its own privacy text).
  */
 export const site: SiteConfig = {
   tool: 'install',
   title: { de: 'WLED Software Installation', en: 'WLED Software Installation' },
   languages: ['de', 'en'],
-  legal: { imprint: legal.imprint, privacy: legal.privacy },
+  legal: { privacy: legal.privacy },
   counter: true,
 };
 

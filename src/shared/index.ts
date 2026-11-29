@@ -1,4 +1,5 @@
 export * from './config';
+export { default as imprint } from './legal/imprint.json';
 export { AppHeader } from './components/AppHeader';
 export { HelpIcon, ThemeIcon, FlagIcon } from './components/icons';
 export { AppFooter } from './components/AppFooter';

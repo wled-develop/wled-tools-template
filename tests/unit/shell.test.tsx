@@ -30,10 +30,12 @@ describe('shared shell', () => {
     expect(screen.getByRole('link', { name: 'Installieren' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('renders imprint and privacy from the site config (verbatim legacy text)', () => {
+  it('renders the shared imprint and the privacy text of the site', () => {
     render(<App />);
     expect(screen.getByText('Impressum', { selector: 'summary' })).toBeInTheDocument();
+    expect(screen.getByText('Datenschutzerklärung', { selector: 'summary' })).toBeInTheDocument();
     expect(document.body.innerHTML).toContain('Wasserburger Landstr. 29');
+    expect(document.body.innerHTML).toContain('§ 5 DDG');
   });
 
   it('has no distributor call any more (G-05)', () => {

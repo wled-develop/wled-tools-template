@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { pick, type Lang, type SiteConfig } from '../config';
 import { browserRegionHints, isNorthAmerica, shopLinksForRegion } from '../region/shop';
+import imprint from '../legal/imprint.json';
 import tools from '../tools.json';
 import { ShopCarousel } from './ShopCarousel';
 
@@ -67,11 +68,12 @@ export function AppFooter({ site, extraLinks = [] }: AppFooterProps) {
         <div className="mt-4 d-grid gap-2 wled-legal">
           <details>
             <summary>{t('footer.imprint')}</summary>
-            {/* verbatim legacy HTML from src/app (hard rule 3), static and trusted */}
-            <div className="small mt-2" dangerouslySetInnerHTML={{ __html: pick(site.legal.imprint, lang) }} />
+            {/* approved shared text (hard rule 3), static and trusted; ru/ua fall back to English */}
+            <div className="small mt-2" dangerouslySetInnerHTML={{ __html: pick(imprint, lang) }} />
           </details>
           <details>
             <summary>{t('footer.privacy')}</summary>
+            {/* site-specific HTML from src/app (hard rule 3), static and trusted */}
             <div className="small mt-2" dangerouslySetInnerHTML={{ __html: pick(site.legal.privacy, lang) }} />
           </details>
         </div>
