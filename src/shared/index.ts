@@ -1,5 +1,6 @@
 export * from './config';
 export { AppHeader } from './components/AppHeader';
+export { HelpIcon, ThemeIcon, FlagIcon } from './components/icons';
 export { AppFooter } from './components/AppFooter';
 export { RainbowTitle } from './components/RainbowTitle';
 export { DARK_VARIANT } from './components/rainbowColors';

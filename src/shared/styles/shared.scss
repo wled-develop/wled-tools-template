@@ -59,6 +59,46 @@ $enable-shadows: false;
 
 .wled-tools .nav-link {
   padding: 0.35rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+// header symbols (G-40)
+.wled-tool-icon {
+  border-radius: 4px;
+  flex: none;
+}
+.wled-icon {
+  vertical-align: -0.125em;
+  flex: none;
+}
+.btn .wled-icon {
+  margin-right: 0.35rem;
+}
+// symbol inside a select, left of the text (the select keeps its native behaviour)
+.wled-select-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  > svg {
+    position: absolute;
+    left: 0.55rem;
+    pointer-events: none;
+  }
+  > .form-select {
+    padding-left: 2.05rem;
+  }
+  > .wled-icon {
+    color: var(--bs-secondary-color);
+  }
+}
+.wled-flag {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+[data-bs-theme='dark'] .wled-flag {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
 .wled-carousel {
