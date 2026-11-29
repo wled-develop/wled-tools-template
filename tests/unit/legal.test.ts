@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { imprint, pick } from '../../src/shared';
+import { imprint, pick, privacyHtml, type SiteConfig } from '../../src/shared';
+import privacy from '../../src/shared/legal/privacy.json';
 
 const h = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
@@ -27,7 +28,61 @@ describe('shared imprint (docs/rechtstexte-pruefung.md 3.2)', () => {
   });
 
   it('no legal text refers to the repealed TMG any more', () => {
-    const texts = [readFileSync('src/shared/legal/imprint.json', 'utf8'), readFileSync('src/app/legal.json', 'utf8')];
-    for (const t of texts) expect(t).not.toMatch(/\bTMG\b/);
+    for (const f of ['imprint.json', 'privacy.json']) expect(readFileSync(`src/shared/legal/${f}`, 'utf8')).not.toMatch(/\bTMG\b/);
+  });
+});
+
+describe('shared privacy policy (docs/rechtstexte-pruefung.md 5.3)', () => {
+  const site = (over: Partial<SiteConfig> = {}): SiteConfig => ({
+    tool: 'faq',
+    title: { de: 'x', en: 'x' },
+    languages: ['de', 'en'],
+    legal: {},
+    counter: true,
+    ...over,
+  });
+
+  it('keeps the approved wording (hard rule 3): a change needs the owner and a new hash here', () => {
+    expect({ de: h(JSON.stringify(privacy.de)), en: h(JSON.stringify(privacy.en)) }).toEqual({
+      de: 'ccc54855d7e821d6',
+      en: '0ac10d0cb045a4a1',
+    });
+  });
+
+  it('names the own domain of every site, from tools.json', () => {
+    for (const [tool, host] of [
+      ['install', 'wled-install.github.io'],
+      ['calculator', 'wled-calculator.github.io'],
+      ['compile', 'wled-compile.github.io'],
+      ['faq', 'wled-faq.github.io'],
+    ] as const) {
+      const html = privacyHtml(site({ tool }), 'de');
+      expect(html).toContain(`Diese Seite (${host})`);
+      expect(html).not.toContain('{{site}}');
+    }
+  });
+
+  it('describes the counter without device storage and the log deletion by the host', () => {
+    const de = privacyHtml(site(), 'de');
+    expect(de).toContain('nichts auf Ihrem Gerät gespeichert');
+    expect(de).toContain('nach seinen technischen Vorgaben automatisch');
+    expect(privacyHtml(site({ counter: false }), 'de')).not.toContain('Besucherzähler');
+  });
+
+  it('adds the USB sentence and the site section only where configured, inside closed paragraphs', () => {
+    expect(privacyHtml(site(), 'en')).not.toContain('Web Serial');
+    const html = privacyHtml(site({ legal: { webSerial: true, privacyAddendum: { de: '<p>EXTRA</p>', en: '<p>EXTRA</p>' } } }), 'en');
+    expect(html).toContain('Web Serial');
+    expect(html.indexOf('EXTRA')).toBeGreaterThan(html.indexOf('Visitor counter'));
+    expect(html.indexOf('EXTRA')).toBeLessThan(html.indexOf('Storage in your browser'));
+    expect(html.match(/<p>/g)?.length).toBe(html.match(/<\/p>/g)?.length);
+  });
+
+  it('drops the wrong statements of the legacy text and uses English for ru/ua', () => {
+    const de = privacyHtml(site(), 'de');
+    expect(de).not.toMatch(/keinerlei personenbezogen/);
+    expect(de).not.toContain('wled-installer');
+    expect(de).toContain('BayLDA');
+    expect(privacyHtml(site(), 'ru')).toBe(privacyHtml(site(), 'en'));
   });
 });

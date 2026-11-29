@@ -1,15 +1,14 @@
 import type { SiteConfig } from '../shared';
-import legal from './legal.json';
 
 /**
  * Site configuration of the template demo. Each project replaces this file with its own
- * values (title and colour sequence from its legacy page, its own privacy text).
+ * values (title and colour sequence from its legacy page, its parts of the legal texts).
  */
 export const site: SiteConfig = {
   tool: 'install',
   title: { de: 'WLED Software Installation', en: 'WLED Software Installation' },
   languages: ['de', 'en'],
-  legal: { privacy: legal.privacy },
+  legal: { webSerial: true },
   counter: true,
 };
 

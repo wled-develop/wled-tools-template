@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { pick, type Lang, type SiteConfig } from '../config';
 import { browserRegionHints, isNorthAmerica, shopLinksForRegion } from '../region/shop';
 import imprint from '../legal/imprint.json';
+import { privacyHtml } from '../legal/privacy';
 import tools from '../tools.json';
 import { ShopCarousel } from './ShopCarousel';
 
@@ -73,8 +74,8 @@ export function AppFooter({ site, extraLinks = [] }: AppFooterProps) {
           </details>
           <details>
             <summary>{t('footer.privacy')}</summary>
-            {/* site-specific HTML from src/app (hard rule 3), static and trusted */}
-            <div className="small mt-2" dangerouslySetInnerHTML={{ __html: pick(site.legal.privacy, lang) }} />
+            {/* approved shared text with the site's parts (hard rule 3), static and trusted */}
+            <div className="small mt-2" dangerouslySetInnerHTML={{ __html: privacyHtml(site, lang) }} />
           </details>
         </div>
       </div>

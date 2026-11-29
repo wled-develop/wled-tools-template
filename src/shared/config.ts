@@ -12,10 +12,10 @@ export interface SiteConfig {
   title: LocalizedText;
   languages: readonly Lang[];
   /**
-   * Site-specific legal HTML (hard rule 3), rendered as trusted static content. The imprint is the
-   * same for all sites and lives in src/shared/legal/imprint.json.
+   * Site-specific parts of the shared legal texts (src/shared/legal, hard rule 3). webSerial adds the
+   * sentence on USB flashing and Wi-Fi setup; privacyAddendum is trusted static HTML (Compile).
    */
-  legal: { privacy: LocalizedText };
+  legal: { webSerial?: boolean; privacyAddendum?: LocalizedText };
   /** count one visit per browser (G-23); always off in dev, tests and automated browsers */
   counter: boolean;
 }

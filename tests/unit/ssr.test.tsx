@@ -7,7 +7,7 @@ const site: SiteConfig = {
   tool: 'faq',
   title: { de: 'WLED FAQ', en: 'WLED FAQ' },
   languages: ['de', 'en', 'ru', 'ua'],
-  legal: { privacy: { de: '<p>Datenschutz</p>', en: '<p>Privacy</p>' } },
+  legal: {},
   counter: false,
 };
 

@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { detectLanguage, isNorthAmerica, resolveTheme, shopLinks, shouldCount, THEME_BOOT_SCRIPT } from '../../src/shared';
+import {
+  countVisit,
+  detectLanguage,
+  isNorthAmerica,
+  LEGACY_COUNTER_KEY,
+  resolveTheme,
+  shopLinks,
+  shouldCount,
+  THEME_BOOT_SCRIPT,
+} from '../../src/shared';
 import shop from '../../src/shared/shop.json';
 
 describe('shop links by region (G-04)', () => {
@@ -61,14 +70,19 @@ describe('theme (G-07)', () => {
 });
 
 describe('visitor counter (G-23)', () => {
-  it('never counts in development, tests, automated browsers or twice', () => {
-    const base = { dev: false, mode: 'production', webdriver: false, counted: false };
+  it('never counts in development, tests or automated browsers', () => {
+    const base = { dev: false, mode: 'production', webdriver: false };
     expect(shouldCount(base)).toBe(true);
     expect(shouldCount({ ...base, dev: true })).toBe(false);
     expect(shouldCount({ ...base, preview: true })).toBe(false); // G-39: previews are not counted
     expect(shouldCount({ ...base, mode: 'test' })).toBe(false);
     expect(shouldCount({ ...base, webdriver: true })).toBe(false);
-    expect(shouldCount({ ...base, counted: true })).toBe(false);
+  });
+  it('stores nothing on the device and removes the legacy flag (§ 25 TDDDG)', () => {
+    localStorage.setItem(LEGACY_COUNTER_KEY, '1');
+    countVisit();
+    expect(localStorage.length).toBe(0);
+    expect(readFileSync('src/shared/counter.ts', 'utf8')).not.toMatch(/localStorage\.setItem|sessionStorage|document\.cookie/);
   });
 });
 
