@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, beforeAll } from 'vitest';
 import { App } from '../../src/app/App';
 import { site } from '../../src/app/site';
@@ -39,5 +39,26 @@ describe('shared shell', () => {
   it('has no distributor call any more (G-05)', () => {
     render(<App />);
     expect(document.body.textContent).not.toMatch(/distributor/i);
+  });
+
+  it('shows the site symbol in front of every tool name without changing the link names (G-40)', () => {
+    render(<App />);
+    const links = screen.getByRole('navigation', { name: 'Werkzeuge' }).querySelectorAll('a');
+    expect(links).toHaveLength(5);
+    for (const a of links) {
+      const img = a.querySelector('img.wled-tool-icon');
+      expect(img, a.textContent ?? '').not.toBeNull();
+      expect(img).toHaveAttribute('alt', '');
+    }
+    expect([...links].map((a) => a.textContent)).toContain('Verkabelung');
+  });
+
+  it('shows the flag of the current language and the symbol of the chosen theme (G-40)', () => {
+    const { container } = render(<App />);
+    expect(container.querySelector('[data-flag="de"]')).not.toBeNull();
+    expect(container.querySelector('[data-theme-icon="system"]')).not.toBeNull();
+    fireEvent.change(screen.getByLabelText('Darstellung'), { target: { value: 'dark' } });
+    expect(container.querySelector('[data-theme-icon="dark"]')).not.toBeNull();
+    fireEvent.change(screen.getByLabelText('Darstellung'), { target: { value: 'system' } });
   });
 });
