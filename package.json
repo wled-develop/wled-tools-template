@@ -1,7 +1,7 @@
 {
   "name": "wled-tools-template",
   "private": true,
-  "version": "0.2.5",
+  "version": "0.2.7",
   "type": "module",
   "description": "Shared template for the WLED web tools (install, calculator, compile, faq)",
   "scripts": {

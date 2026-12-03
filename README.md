@@ -16,7 +16,7 @@ Gemeinsame Vorlage für die WLED-Werkzeuge (Install, Calculator, Compile, FAQ). 
 - **Shop-Links** (`src/shared/shop.json`): Links für Nordamerika und alle anderen, Regionsregel wie im alten Rechner, Karussellbilder. Den Amazon-Link für Nordamerika abschalten: `northAmerica.enabled` auf `false` setzen (G-04).
 - **Werkzeuge** im Umschalter: `src/shared/tools.json`.
 - **Titel und Farbfolge** pro Seite in `src/app/site.ts`; Farben für den Dunkelmodus in `src/shared/components/rainbowColors.ts`.
-- **Rechtstexte** pro Seite wortgleich aus der alten Seite (`src/app/legal.json`); Änderungen am Wortlaut nur nach Freigabe.
+- **Rechtstexte:** Impressum und Datenschutzerklärung sind für alle Seiten gleich (`src/shared/legal/`, RU/UA zeigen Englisch). Die Datenschutzerklärung nennt die Domain der Seite aus `tools.json`; in `src/app/site.ts` steuern `counter`, `legal.webSerial` (Satz zu USB und WLAN-Einrichtung) und `legal.privacyAddendum` (eigener Abschnitt, z. B. Compile) die seitenspezifischen Teile. Den Wortlaut nur nach Freigabe des Inhabers ändern; `tests/unit/legal.test.ts` hält ihn per Hash fest.
 
 ## Befehle (in allen Projekten gleich)
 
