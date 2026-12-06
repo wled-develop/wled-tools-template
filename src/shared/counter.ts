@@ -1,6 +1,8 @@
 /**
- * Visitor counter (G-23): one request per page view, no cookies and nothing stored on the device
- * (§ 25 TDDDG, docs/rechtstexte-pruefung.md 5.2 variant A). The server's rate limit catches quick
+ * Visitor counter (G-23): one request per visit, no cookies and nothing stored on the device
+ * (§ 25 TDDDG, docs/rechtstexte-pruefung.md 5.2 variant A). A visit is a page load that is neither a
+ * reload nor back/forward navigation and that does not come from another page of the same site
+ * (variant 3, owner 2026-12-06; Wiring counts the same way). The server's rate limit catches quick
  * repeats. Never runs in development, tests or automated browsers (navigator.webdriver), so CI and
  * Playwright do not count, and not in previews under a base path (G-39): the counter only accepts
  * the production hosts anyway.
@@ -15,13 +17,33 @@ export function shouldCount(env: { dev: boolean; mode: string; webdriver: boolea
   return !env.dev && env.mode !== 'test' && !env.webdriver && !env.preview;
 }
 
+/**
+ * True when this page load starts a visit: a fresh navigation (not reload, back/forward or
+ * prerender) whose referrer is not this site. Browsers without Navigation Timing count as fresh.
+ */
+export function isNewVisit(load: { navigationType?: string | undefined; referrer: string; host: string }): boolean {
+  if (load.navigationType !== undefined && load.navigationType !== 'navigate') return false;
+  if (!load.referrer) return true;
+  try {
+    return new URL(load.referrer).host !== load.host;
+  } catch {
+    return true;
+  }
+}
+
+let counted = false;
+
 export function countVisit(): void {
   try {
     localStorage.removeItem(LEGACY_COUNTER_KEY);
   } catch {
     /* storage blocked: nothing to clean up */
   }
+  if (counted) return;
+  counted = true;
   const preview = isPreview(import.meta.env.BASE_URL);
   if (!shouldCount({ dev: import.meta.env.DEV, mode: import.meta.env.MODE, webdriver: navigator.webdriver === true, preview })) return;
+  const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (!isNewVisit({ navigationType: nav?.type, referrer: document.referrer, host: location.host })) return;
   void fetch(COUNTER_URL, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(() => undefined);
 }

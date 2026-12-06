@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   countVisit,
   detectLanguage,
+  isNewVisit,
   isNorthAmerica,
   LEGACY_COUNTER_KEY,
   resolveTheme,
@@ -77,6 +78,18 @@ describe('visitor counter (G-23)', () => {
     expect(shouldCount({ ...base, preview: true })).toBe(false); // G-39: previews are not counted
     expect(shouldCount({ ...base, mode: 'test' })).toBe(false);
     expect(shouldCount({ ...base, webdriver: true })).toBe(false);
+  });
+  it('counts a visit only on a fresh load that does not come from the same site', () => {
+    const host = 'wled-faq.github.io';
+    expect(isNewVisit({ navigationType: 'navigate', referrer: '', host })).toBe(true);
+    expect(isNewVisit({ navigationType: 'navigate', referrer: 'https://www.google.com/', host })).toBe(true);
+    expect(isNewVisit({ navigationType: 'navigate', referrer: 'https://wled-install.github.io/', host })).toBe(true);
+    expect(isNewVisit({ navigationType: 'navigate', referrer: `https://${host}/de/index.html`, host })).toBe(false);
+    expect(isNewVisit({ navigationType: 'reload', referrer: '', host })).toBe(false);
+    expect(isNewVisit({ navigationType: 'back_forward', referrer: '', host })).toBe(false);
+    expect(isNewVisit({ navigationType: 'prerender', referrer: '', host })).toBe(false);
+    expect(isNewVisit({ referrer: '', host })).toBe(true); // no Navigation Timing: count
+    expect(isNewVisit({ navigationType: 'navigate', referrer: 'not a url', host })).toBe(true);
   });
   it('stores nothing on the device and removes the legacy flag (§ 25 TDDDG)', () => {
     localStorage.setItem(LEGACY_COUNTER_KEY, '1');
