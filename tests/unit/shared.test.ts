@@ -90,7 +90,7 @@ describe('visitor counter (G-23)', () => {
     expect(isNewVisit({ navigationType: 'navigate', referrer: `https://${host}/de/index.html`, host })).toBe(false);
     expect(isNewVisit({ navigationType: 'reload', referrer: '', host })).toBe(false);
     expect(isNewVisit({ navigationType: 'back_forward', referrer: '', host })).toBe(false);
-    expect(isNewVisit({ navigationType: 'prerender', referrer: '', host })).toBe(false);
+    expect(isNewVisit({ navigationType: 'prerender', referrer: '', host })).toBe(true); // counted once shown
     expect(isNewVisit({ referrer: '', host })).toBe(true); // no Navigation Timing: count
     expect(isNewVisit({ navigationType: 'navigate', referrer: 'not a url', host })).toBe(true);
   });
