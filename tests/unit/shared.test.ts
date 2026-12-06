@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  COUNTER_BOOT_SCRIPT,
+  COUNTER_URL,
+  counterBootTag,
   countVisit,
   detectLanguage,
   isNewVisit,
@@ -91,11 +94,52 @@ describe('visitor counter (G-23)', () => {
     expect(isNewVisit({ referrer: '', host })).toBe(true); // no Navigation Timing: count
     expect(isNewVisit({ navigationType: 'navigate', referrer: 'not a url', host })).toBe(true);
   });
+  it('forwarding pages count with the same rules (COUNTER_BOOT_SCRIPT)', () => {
+    const run = (o: { type?: string; referrer?: string; webdriver?: boolean; flag?: number; prerendering?: boolean }) => {
+      const calls: string[] = [];
+      const listeners: Array<() => void> = [];
+      const win: Record<string, unknown> = o.flag ? { __wledVisitCounted: o.flag } : {};
+      const env = {
+        navigator: { webdriver: o.webdriver === true },
+        window: win,
+        performance: { getEntriesByType: () => (o.type ? [{ type: o.type }] : []) },
+        document: {
+          referrer: o.referrer ?? '',
+          prerendering: o.prerendering === true,
+          addEventListener: (_: string, f: () => void) => listeners.push(f),
+        },
+        location: { host: 'wled-faq.github.io' },
+        fetch: (url: string) => {
+          calls.push(url);
+          return Promise.resolve();
+        },
+      };
+      new Function(...Object.keys(env), COUNTER_BOOT_SCRIPT)(...Object.values(env));
+      return { calls, listeners, win };
+    };
+    const fresh = run({ type: 'navigate' });
+    expect(fresh.calls).toEqual([COUNTER_URL]);
+    expect(fresh.win.__wledVisitCounted).toBe(1); // countVisit() on the same load does not count again
+    expect(run({ type: 'navigate', referrer: 'https://www.google.com/' }).calls).toHaveLength(1);
+    expect(run({ referrer: '' }).calls).toHaveLength(1);
+    expect(run({ type: 'navigate', referrer: 'https://wled-faq.github.io/de/index.html' }).calls).toHaveLength(0);
+    expect(run({ type: 'reload' }).calls).toHaveLength(0);
+    expect(run({ type: 'back_forward' }).calls).toHaveLength(0);
+    expect(run({ type: 'navigate', webdriver: true }).calls).toHaveLength(0);
+    expect(run({ type: 'navigate', flag: 1 }).calls).toHaveLength(0);
+    const pre = run({ type: 'navigate', prerendering: true });
+    expect(pre.calls).toHaveLength(0);
+    pre.listeners.forEach((f) => f());
+    expect(pre.calls).toHaveLength(1);
+    expect(counterBootTag('/')).toBe(`<script>${COUNTER_BOOT_SCRIPT}</script>`);
+    expect(counterBootTag('/wled-faq.github.io/')).toBe(''); // previews are not counted (G-39)
+  });
   it('stores nothing on the device and removes the legacy flag (§ 25 TDDDG)', () => {
     localStorage.setItem(LEGACY_COUNTER_KEY, '1');
     countVisit();
     expect(localStorage.length).toBe(0);
-    expect(readFileSync('src/shared/counter.ts', 'utf8')).not.toMatch(/localStorage\.setItem|sessionStorage|document\.cookie/);
+    for (const f of ['src/shared/counter.ts', 'src/shared/counterBoot.ts'])
+      expect(readFileSync(f, 'utf8')).not.toMatch(/localStorage\.setItem|sessionStorage|document\.cookie/);
   });
 });
 

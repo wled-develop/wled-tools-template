@@ -11,4 +11,5 @@ export { initI18n, detectLanguage, saveLanguage, LANG_KEY, type I18nOptions } fr
 export { useTheme, resolveTheme, THEME_BOOT_SCRIPT, type ThemeChoice } from './theme/theme';
 export { shopLinks, shopLinksForRegion, isNorthAmerica, browserRegionHints, type ShopLink } from './region/shop';
 export { countVisit, isNewVisit, shouldCount, LEGACY_COUNTER_KEY } from './counter';
+export { COUNTER_BOOT_SCRIPT, COUNTER_FLAG, COUNTER_URL, counterBootTag } from './counterBoot';
 export { basePath, isPreview, NOINDEX_META } from './basePath';
