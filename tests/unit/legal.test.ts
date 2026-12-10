@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { imprint, pick, privacyHtml, type SiteConfig } from '../../src/shared';
 import privacy from '../../src/shared/legal/privacy.json';
+import { withNewTab } from '../../src/shared/legal/privacy';
 
 const h = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
@@ -44,8 +45,8 @@ describe('shared privacy policy (docs/rechtstexte-pruefung.md 5.3)', () => {
 
   it('keeps the approved wording (hard rule 3): a change needs the owner and a new hash here', () => {
     expect({ de: h(JSON.stringify(privacy.de)), en: h(JSON.stringify(privacy.en)) }).toEqual({
-      de: 'e710082e8ca8c323', // storage sentence with {{choices}}, approved by the owner 2026-12-03
-      en: 'cc3380fb61c202b0',
+      de: '96f9c6147ec10ebd', // visitor counter once per visitor and day (variant 2), approved by the owner 2026-12-06, DE/EN aligned on owner request
+      en: '9ef043b8aa5f57a8',
     });
   });
 
@@ -76,6 +77,32 @@ describe('shared privacy policy (docs/rechtstexte-pruefung.md 5.3)', () => {
     expect(html.indexOf('EXTRA')).toBeGreaterThan(html.indexOf('Visitor counter'));
     expect(html.indexOf('EXTRA')).toBeLessThan(html.indexOf('Storage in your browser'));
     expect(html.match(/<p>/g)?.length).toBe(html.match(/<\/p>/g)?.length);
+  });
+
+  it('opens web links in a new tab, leaves mailto links and existing targets alone (owner 2026-12-06)', () => {
+    for (const lang of ['de', 'en'] as const) {
+      const html = privacyHtml(
+        site({
+          legal: {
+            privacyAddendum: {
+              de: '<a href="https://x.test/" target="_blank">x</a>',
+              en: '<a href="https://x.test/" target="_blank">x</a>',
+            },
+          },
+        }),
+        lang,
+      );
+      const links = html.match(/<a [^>]*>/g) ?? [];
+      expect(links.some((a) => a.includes('docs.github.com'))).toBe(true);
+      for (const a of links) {
+        if (a.includes('href="mailto:')) expect(a).not.toContain('target=');
+        else expect(a.match(/target=/g)).toHaveLength(1);
+      }
+      expect(html).toContain('<a target="_blank" rel="noopener" href="https://docs.github.com/');
+    }
+    expect(withNewTab('<a href="mailto:a@b.test">m</a> <a href="https://a.test/">w</a>')).toBe(
+      '<a href="mailto:a@b.test">m</a> <a target="_blank" rel="noopener" href="https://a.test/">w</a>',
+    );
   });
 
   it('names the stored choices: language and appearance by default, the approved site wording where set (Calculator: view)', () => {
