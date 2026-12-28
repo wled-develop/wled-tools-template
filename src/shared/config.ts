@@ -4,7 +4,7 @@
  */
 export type Lang = 'de' | 'en' | 'ru' | 'ua';
 export type LocalizedText = { de: string; en: string } & Partial<Record<Exclude<Lang, 'de' | 'en'>, string>>;
-export type ToolId = 'install' | 'calculator' | 'compile' | 'faq' | 'wiring';
+export type ToolId = 'install' | 'calculator' | 'compile' | 'faq' | 'wiring' | 'simulator';
 
 export interface SiteConfig {
   tool: ToolId;
