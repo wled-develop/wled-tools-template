@@ -1,5 +1,5 @@
 import { pick, type Lang, type SiteConfig } from '../config';
-import tools from '../tools.json';
+import { tools } from '../tools';
 import privacy from './privacy.json';
 
 /**

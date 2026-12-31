@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { pick, type Lang, type SiteConfig } from '../config';
 import { useTheme, type ThemeChoice } from '../theme/theme';
-import tools from '../tools.json';
+import { visibleTools } from '../tools';
 import calculatorIcon from '../favicons/calculator.svg?url';
 import compileIcon from '../favicons/compile.svg?url';
 import faqIcon from '../favicons/faq.svg?url';
 import installIcon from '../favicons/install.svg?url';
+import simulatorIcon from '../favicons/simulator.svg?url';
 import wiringIcon from '../favicons/wiring.svg?url';
 import { FlagIcon, ThemeIcon } from './icons';
 
@@ -16,6 +17,7 @@ const TOOL_ICON: Record<string, string> = {
   compile: compileIcon,
   faq: faqIcon,
   wiring: wiringIcon,
+  simulator: simulatorIcon,
 };
 
 const LANG_LABEL: Record<Lang, string> = { de: 'Deutsch', en: 'English', ru: 'Русский', ua: 'Українська' };
@@ -41,7 +43,7 @@ export function AppHeader({ site, actions, onLanguageChange }: AppHeaderProps) {
       <div className="container d-flex flex-wrap align-items-center gap-2 py-2">
         <nav aria-label={t('shell.tools')} className="wled-tools">
           <ul className="nav nav-pills">
-            {tools.map((tool) => (
+            {visibleTools(site).map((tool) => (
               <li className="nav-item" key={tool.id}>
                 <a
                   className={`nav-link${tool.id === site.tool ? ' active' : ''}`}

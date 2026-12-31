@@ -4,7 +4,7 @@ import { pick, type Lang, type SiteConfig } from '../config';
 import { browserRegionHints, isNorthAmerica, shopLinksForRegion } from '../region/shop';
 import imprint from '../legal/imprint.json';
 import { privacyHtml } from '../legal/privacy';
-import tools from '../tools.json';
+import { visibleTools } from '../tools';
 import { ShopCarousel } from './ShopCarousel';
 
 export interface AppFooterProps {
@@ -44,7 +44,7 @@ export function AppFooter({ site, extraLinks = [] }: AppFooterProps) {
               <li>
                 <a href="https://kno.wled.ge">{t('footer.wiki')}</a>
               </li>
-              {tools
+              {visibleTools(site)
                 .filter((x) => x.id !== site.tool)
                 .map((x) => (
                   <li key={x.id}>
