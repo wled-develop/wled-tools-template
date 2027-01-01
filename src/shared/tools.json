@@ -52,7 +52,6 @@
   {
     "id": "simulator",
     "url": "https://wled-simulator.github.io/",
-    "unreleased": true,
     "name": {
       "de": "Simulator",
       "en": "Simulator",
