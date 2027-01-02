@@ -46,7 +46,7 @@ describe('shared shell', () => {
   it('shows the site symbol in front of every tool name without changing the link names (G-40)', () => {
     render(<App />);
     const links = screen.getByRole('navigation', { name: 'Werkzeuge' }).querySelectorAll('a');
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     for (const a of links) {
       const img = a.querySelector('img.wled-tool-icon');
       expect(img, a.textContent ?? '').not.toBeNull();
